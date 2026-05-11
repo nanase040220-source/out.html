@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>Windows Security - Critical Alert</title>
+    <style>
+        body { background-color: #004a99; color: white; font-family: "Segoe UI", sans-serif; margin: 0; overflow: hidden; cursor: no-drop; }
+        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); display: flex; justify-content: center; align-items: center; z-index: 1000; }
+        .window { background: white; color: #333; width: 600px; padding: 0; border: 1px solid #666; box-shadow: 0 20px 50px rgba(0,0,0,0.5); position: relative; }
+        .header { background: #cc0000; color: white; padding: 10px 15px; font-weight: bold; font-size: 18px; display: flex; align-items: center; }
+        .content { padding: 30px; text-align: left; }
+        .warning-icon { color: #cc0000; font-size: 48px; float: left; margin-right: 20px; }
+        .info-table { width: 100%; background: #f0f0f0; padding: 10px; margin: 15px 0; font-family: monospace; font-size: 14px; border: 1px solid #ccc; }
+        .btn-group { text-align: right; margin-top: 20px; }
+        .btn-red { background: #cc0000; color: white; border: none; padding: 10px 25px; cursor: pointer; font-weight: bold; }
+        .btn-cancel { background: #eee; border: 1px solid #ccc; padding: 10px 20px; margin-right: 10px; }
+        #timer { color: red; font-weight: bold; }
+    </style>
+</head>
+<body onclick="startEffect()">
+
+    <div class="overlay">
+        <div class="window">
+            <div class="header">⚠️ Microsoft Security Alert - コード: 0x8004100E</div>
+            <div class="content">
+                <span class="warning-icon">✕</span>
+                <p><strong>注意：このPCはトロイの木馬ウイルスに感染しています。</strong></p>
+                <p>個人情報、写真、クレジットカード情報が盗まれる危険があります。直ちに修復が必要です。</p>
+                
+                <div class="info-table">
+                    検出された脅威: Trojan.Spyware.Banker<br>
+                    現在のIPアドレス: <span id="user-ip">取得中...</span><br>
+                    お使いのOS: <span id="user-os">取得中...</span><br>
+                    場所: <span id="user-loc">東京都付近 (推定)</span>
+                </div>
+
+                <p>この画面を閉じると、Windowsはセキュリティ保護のためこのPCをロックします。</p>
+                <p>無料サポート電話: <span style="font-size: 20px; color: blue; text-decoration: underline;">050-xxxx-xxxx</span></p>
+                <p>自動削除まであと: <span id="timer">180</span> 秒</p>
+
+                <div class="btn-group">
+                    <button class="btn-cancel" onclick="alert('エラー：ウイルスがブラウザの終了をブロックしています。')">キャンセル</button>
+                    <button class="btn-red" onclick="alert('偽のダウンロードが始まりました...（という演出です）')">今すぐ修復</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function startEffect() {
+            // 全画面表示にして逃げられなくする演出
+            document.documentElement.requestFullscreen().catch(() => {});
+            
+            // 警告音（ビープ音のシミュレート）
+            const context = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = context.createOscillator();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(440, context.currentTime);
+            const gain = context.createGain();
+            gain.gain.value = 0.1;
+            osc.connect(gain);
+            gain.connect(context.destination);
+            osc.start();
+            setTimeout(() => osc.stop(), 500); // 0.5秒だけ鳴らす
+        }
+
+        // デバイス情報の取得（リアリティ向上）
+        document.getElementById('user-os').innerText = navigator.platform;
+        document.getElementById('user-ip').innerText = "192.168." + Math.floor(Math.random() * 255) + "." + Math.floor(Math.random() * 255);
+
+        // タイマー
+        let seconds = 180;
+        setInterval(() => {
+            if(seconds > 0) {
+                seconds--;
+                document.getElementById('timer').innerText = seconds;
+            }
+        }, 1000);
+
+        // 戻るボタンなどを禁止する演出
+        history.pushState(null, null, location.href);
+        window.onpopstate = function () {
+            history.go(1);
+        };
+    </script>
+</body>
+</html>
